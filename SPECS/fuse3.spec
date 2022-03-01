@@ -1,12 +1,13 @@
 Name:		fuse3
 Version:	3.10.2
-Release:	3%{?dist}
+Release:	5%{?dist}
 Summary:	File System in Userspace (FUSE) v3 utilities
 License:	GPL+
 URL:		http://fuse.sf.net
 Source0:	https://github.com/libfuse/libfuse/archive/fuse-%{version}.tar.gz
 Source1:	fuse.conf
 Patch0:         fuse3-gcc11.patch
+Patch1:         fuse-3.10.4-fix-test-failure.patch
 
 BuildRequires:	which
 %if ! 0%{?el6}
@@ -22,6 +23,8 @@ BuildRequires:	udev, kernel-devel
 %else
 Requires:	%{_sysconfdir}/fuse.conf
 %endif
+
+Requires:	%{name}-libs = %{version}-%{release}
 # fuse-common 3.4.2-3 had the fuse & fuse3 man pages in it
 Conflicts:	fuse-common < 3.4.2-4
 
@@ -67,6 +70,7 @@ Common files for FUSE v2 and FUSE v3.
 %prep
 %setup -n libfuse-fuse-%{version}
 %patch0 -p1
+%patch1 -p1
 
 %build
 export LC_ALL=en_US.UTF-8
@@ -156,6 +160,13 @@ rm -f %{buildroot}/usr/lib/udev/rules.d/99-fuse3.rules
 %endif
 
 %changelog
+* Wed Feb 16 2022 Pavel Reichl <preichl@redhat.com> - 3.10.2-5
+- Fix test failure
+- Fix missing dependency
+
+* Tue Feb 15 2022 Pavel Reichl <preichl@redhat.com> - 3.10.2-4
+- Add gating.yaml file
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 3.10.2-3
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
